@@ -1,0 +1,22 @@
+{
+  "name": "ln_translator",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "translate": "node translate-cli.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "epub2": "^3.0.2",
+    "express": "^5.2.1",
+    "html-to-text": "^10.0.0",
+    "prompts": "^2.4.2"
+  }
+}

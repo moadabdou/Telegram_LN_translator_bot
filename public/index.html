@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📚 Antigravity LN Reader - My House of Horrors</title>
+  <!-- SEO & Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600;700;800&family=Open+Dyslexic&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="/style.css">
+  
+  <!-- JSZip and EpubJS via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.5/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+  <!-- Lucide Icons for Premium UI -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="theme-dark">
+
+  <!-- Ambient Glow Effects -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Library Page -->
+  <div id="library-view" class="view-container">
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">📚</div>
+        <div>
+          <h1>Antigravity Reader</h1>
+          <p class="subtitle">Light Novel Translation & Reading Hub</p>
+        </div>
+      </div>
+      
+      <div class="header-stats">
+        <div class="stat-card">
+          <span class="stat-value" id="total-books-count">0</span>
+          <span class="stat-label">Available Books</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="library-content">
+      <!-- Welcome Hero Banner -->
+      <section class="welcome-banner">
+        <div class="banner-text">
+          <h2>Welcome back, Reader</h2>
+          <p>Immerse yourself in your favorite web novels. Select a book to resume reading right where you left off.</p>
+        </div>
+        <div class="banner-graphic">📖</div>
+      </section>
+
+      <!-- Book Shelf Section -->
+      <section class="shelf-section">
+        <div class="shelf-header">
+          <h3>Your Library</h3>
+          <div class="search-bar-container">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="library-search" placeholder="Search your light novels...">
+          </div>
+        </div>
+
+        <div id="books-grid" class="books-grid">
+          <!-- Dynamically populated via JS -->
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Scanning LNs folder for EPUBs...</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reader Page -->
+  <div id="reader-view" class="view-container hidden">
+    <!-- Sliding Sidebar: Table of Contents -->
+    <aside id="toc-sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <h3>Chapters</h3>
+        <button id="close-toc-btn" class="icon-btn" title="Close Chapters">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="toc-list" class="toc-list">
+        <!-- Dynamically populated chapters -->
+      </div>
+    </aside>
+
+    <!-- Reader Header -->
+    <header class="reader-header">
+      <div class="reader-header-left">
+        <button id="back-to-library-btn" class="action-btn back-btn">
+          <i data-lucide="arrow-left"></i>
+          <span>Library</span>
+        </button>
+        <div class="divider"></div>
+        <div class="book-info">
+          <h2 id="reader-book-title" class="reader-title">Loading...</h2>
+          <p id="reader-chapter-title" class="reader-chapter">Reading chapter...</p>
+        </div>
+      </div>
+
+      <div class="reader-header-right">
+        <button id="toc-toggle-btn" class="icon-btn" title="Table of Contents">
+          <i data-lucide="menu"></i>
+        </button>
+        <button id="bookmarks-btn" class="icon-btn" title="Bookmark Page">
+          <i data-lucide="bookmark" id="bookmark-icon"></i>
+        </button>
+        <button id="settings-toggle-btn" class="icon-btn" title="Reading Settings">
+          <i data-lucide="sliders"></i>
+        </button>
+        <button id="fullscreen-btn" class="icon-btn" title="Toggle Fullscreen">
+          <i data-lucide="maximize-2"></i>
+        </button>
+      </div>
+
+      <!-- Quick Settings Dropdown -->
+      <div id="settings-panel" class="settings-panel hidden">
+        <div class="settings-group">
+          <label>Theme</label>
+          <div class="theme-selector">
+            <button class="theme-btn active" data-theme="dark" style="background: #0f172a; color: #f8fafc; border-color: rgba(255,255,255,0.2);">Dark</button>
+            <button class="theme-btn" data-theme="sepia" style="background: #fbf0d9; color: #5c4033; border-color: #5c4033;">Sepia</button>
+            <button class="theme-btn" data-theme="light" style="background: #ffffff; color: #1e293b; border-color: #cbd5e1;">Light</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <label>Font Size</label>
+          <div class="font-size-controls">
+            <button id="font-dec-btn" class="ctrl-btn"><i data-lucide="minus"></i></button>
+            <span id="font-size-val">100%</span>
+            <button id="font-inc-btn" class="ctrl-btn"><i data-lucide="plus"></i></button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <label>Font Style</label>
+          <select id="font-family-select" class="premium-select">
+            <option value="Merriweather, Georgia, serif">Elegant Serif (Merriweather)</option>
+            <option value="'Outfit', system-ui, sans-serif">Modern Sans-Serif (Outfit)</option>
+            <option value="'OpenDyslexic', sans-serif">Dyslexic Friendly (OpenDyslexic)</option>
+            <option value="system-ui, sans-serif">System Default</option>
+          </select>
+        </div>
+
+        <div class="settings-group">
+          <label>Line Spacing</label>
+          <div class="spacing-selector">
+            <button class="spacing-btn" data-spacing="1.4">Tight</button>
+            <button class="spacing-btn active" data-spacing="1.7">Comfortable</button>
+            <button class="spacing-btn" data-spacing="2.0">Loose</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Reading Container -->
+    <div class="reader-body">
+      <!-- Floating Navigation Buttons -->
+      <button id="prev-page-btn" class="nav-arrow nav-arrow-left" title="Previous Page">
+        <i data-lucide="chevron-left"></i>
+      </button>
+
+      <div class="viewer-wrapper">
+        <div id="viewer" class="epub-viewer">
+          <!-- EpubJS will render inside an iframe here -->
+        </div>
+      </div>
+
+      <button id="next-page-btn" class="nav-arrow nav-arrow-right" title="Next Page">
+        <i data-lucide="chevron-right"></i>
+      </button>
+    </div>
+
+    <!-- Reader Footer -->
+    <footer class="reader-footer">
+      <div class="progress-container">
+        <input type="range" id="progress-slider" min="0" max="100" value="0" step="0.1" class="premium-slider">
+        <div class="progress-text-row">
+          <span id="progress-percentage">0% read</span>
+          <span id="progress-location">Loading location...</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- App Main Scripts -->
+  <script src="/app.js"></script>
+</body>
+</html>
